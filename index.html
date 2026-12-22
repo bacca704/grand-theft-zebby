@@ -13,13 +13,13 @@
 </script>
 <script>(function(){
 /* il gioco e' cifrato (AES-GCM): si apre solo con la chiave che sta nel link di invito, dopo # */
-var P={"a": "d/0be1732768f55607490f.bin", "n": 12681729, "m": {"audio/arrivo.mp3": "d/a38b935d7e0559e36197.bin", "audio/finestrino.mp3": "d/354788cfdd6983141573.bin", "audio/finestrino2.mp3": "d/7d020c27f331d8552e48.bin", "audio/finestrino3.mp3": "d/1799551aabea6ebe23c3.bin", "audio/finestrino4.mp3": "d/85fcb24d089d31e76027.bin", "video/finestrino.mp4": "d/5354a21ba2bcdad7f883.bin", "video/finestrino2.mp4": "d/b637482c4bed361939cf.bin", "video/finestrino3.mp4": "d/bdc4a9bbd022ac784bfb.bin", "video/finestrino4.mp4": "d/d666b7ee6fdcd3a84d53.bin"}},S='gtz_k',$=function(i){return document.getElementById(i)};
+var P={"a": "d/b4c652da9b1a17495879.bin", "n": 12688915, "m": {"audio/arrivo.mp3": ["d/374b562dbf332e94728a.bin", 3050757], "audio/finestrino.mp3": ["d/e66adb2afdb37bb17951.bin", 106744], "audio/finestrino2.mp3": ["d/fde6f72d43ceedec65b5.bin", 103466], "audio/finestrino3.mp3": ["d/1cb5a60cce7a5f465ea7.bin", 174102], "audio/finestrino4.mp3": ["d/70b844eb77629335d4b7.bin", 205659], "video/finestrino.mp4": ["d/6d959cde4dddc325b357.bin", 714813], "video/finestrino2.mp4": ["d/69861b69395c0b9081fb.bin", 522092], "video/finestrino3.mp4": ["d/1a24b4f4832ff5f213ab.bin", 1666004], "video/finestrino4.mp4": ["d/2b3d0c4d3126a14bf53a.bin", 2288093]}},S='gtz_k',$=function(i){return document.getElementById(i)};
 function pick(s){var m=/(?:^|[#&?])k=([\w-]{43})/.exec(s||'')||/^\s*([\w-]{43})\s*$/.exec(s||'');return m&&m[1]}
 function b64(s){s=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'=');var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function gate(t){$('b').style.display='none';$('g').style.display='flex';$('t').textContent=t}
 function dec(key,buf){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12))}
-function get(url,pr){return fetch(url).then(function(r){if(!r.ok)throw Error('net');if(!r.body||!r.body.getReader||!pr)return r.arrayBuffer();
- var rd=r.body.getReader(),out=new Uint8Array(P.n),n=0;return rd.read().then(function f(x){if(x.done){if(n!==P.n)throw Error('net');return out.buffer}out.set(x.value,n);n+=x.value.length;pr(n/P.n);return rd.read().then(f)})})}
+function get(url,pr,N){N=N||P.n;return fetch(url).then(function(r){if(!r.ok)throw Error('net');if(!r.body||!r.body.getReader||!pr)return r.arrayBuffer();
+ var rd=r.body.getReader(),out=new Uint8Array(N),n=0;return rd.read().then(function f(x){if(x.done){if(n!==N)throw Error('net');return out.buffer}out.set(x.value,n);n+=x.value.length;pr(n/N);return rd.read().then(f)})})}
 var ks=pick(location.hash)||pick(location.search),fromLink=!!ks;try{if(!ks)ks=localStorage.getItem(S)}catch(e){}
 $('o').onclick=function(){var v=pick($('k').value);if(!v){$('t').textContent='Questo link non funziona.';return}location.hash='k='+v;location.reload()};
 if(!ks)return gate('Gioco solo su invito');
@@ -33,8 +33,9 @@ crypto.subtle.importKey('raw',b64(ks),'AES-GCM',false,['decrypt']).then(function
  H.forEach(function(f){var d=u.subarray(o,o+f[1]);o+=f[1];if(f[0]==='index.html')html=new TextDecoder().decode(GZ(d));else M[f[0]]=URL.createObjectURL(new Blob([d],{type:/png$/.test(f[0])?'image/png':'image/jpeg'}))});
  html=html.replace(/img\/(?:(?:caricamento|titoli)\/\w+\.jpg|zebby-games\.png)/g,function(m){return M[m]||m});
  /* audio e video: scaricati e decifrati quando il gioco li chiede */
- var F=window.fetch.bind(window),C={};function med(n){return C[n]||(C[n]=get(P.m[n]).then(function(b){return dec(K,b)}).catch(function(e){delete C[n];throw e}))}
+ var F=window.fetch.bind(window),C={};function med(n,pr){return C[n]||(C[n]=get(P.m[n][0],pr,P.m[n][1]).then(function(b){return dec(K,b)}).catch(function(e){delete C[n];throw e}))}
  window.fetch=function(a,b){return typeof a==='string'&&P.m[a]?med(a).then(function(x){return new Response(x.slice(0))}):F(a,b)};
+ window.__load=function(n,pr){return med(n,pr).then(function(x){delete C[n];return x})};
  window.__src=function(v,n){if(!P.m[n]){v.src=n;return}med(n).then(function(x){delete C[n];v.src=URL.createObjectURL(new Blob([x],{type:'video/mp4'}));v.load()}).catch(function(){v.onerror&&v.onerror()})};
  document.open();document.write(html);document.close();
 }).catch(function(e){if(e&&e.message==='key'){try{localStorage.removeItem(S)}catch(x){}gate('Questo invito non è valido.')}else{gate('Connessione persa.');$('g').querySelector('span').textContent='Controlla la rete e riprova.';$('k').style.display='none';$('o').textContent='RIPROVA';$('o').onclick=function(){location.reload()}}})}
