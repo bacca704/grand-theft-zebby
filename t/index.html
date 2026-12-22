@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icona-192.png"><link rel="apple-touch-icon" href="../img/icona-180.png">
+<title>Grand theft Zebby - Trailer</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.4 -apple-system,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;visibility:hidden}.on video{visibility:visible}
+#w{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}.on #w{display:none}
+#w img{width:92px;height:92px;border-radius:18px}#b{width:220px;height:5px;border-radius:3px;background:#333;overflow:hidden}#b i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;background:#ff8c00}
+#p{display:none;font:800 20px Arial,sans-serif;letter-spacing:.04em;padding:16px 30px;border:0;border-radius:40px;background:#ff8c00;color:#111;cursor:pointer}.pr #p{display:block}.pr #b{display:none}
+small{color:#aaa}</style></head>
+<body><video id="v" preload="auto" playsinline></video><div id="w"><img src="../img/icona-192.png" alt=""><div id="b"><i></i></div><button id="p" type="button">&#9654; GUARDA IL TRAILER</button><small id="s">Alza il volume e gira il telefono</small></div>
+<script>(function(){
+/* trailer cifrato (AES-GCM): la chiave sta nel link del QR, dopo #. L'indirizzo stampato non cambia mai: per cambiare video si rigenera questa pagina con la stessa chiave */
+var F=["d/098258fd10a7398dd850.bin", 17956397],$=function(i){return document.getElementById(i)},B=document.body,v=$('v'),url=null,seen=0;
+var k=(/^#([\w-]{22})$/.exec(location.hash)||[])[1];
+function msg(t){$('b').style.display='none';$('p').style.display='none';$('s').textContent=t}
+if(!k)return msg('Trailer solo su invito: inquadra il QR.');
+if(!window.crypto||!crypto.subtle)return msg('Questo browser è troppo vecchio: apri il link con Safari o Chrome aggiornati.');
+/* su iPhone il video si apre nel lettore a schermo intero del telefono */
+var iph=/iPhone|iPod/.test(navigator.userAgent);if(iph)v.removeAttribute('playsinline');
+function full(){if(iph)return;try{var d=document.documentElement,q=(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);if(q&&q.then)q.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}}
+function ready(){B.className='pr'}
+function play(){if(!url)return;B.className='on';var q=v.play();if(q&&q.catch)q.catch(function(){ready()})}
+$('p').onclick=function(){play();full()};
+v.onclick=function(){if(v.paused)play()};
+v.onended=function(){try{v.webkitExitFullscreen&&v.webkitExitFullscreen()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('p').innerHTML='&#8635; RIVEDI';$('s').textContent='Buon Natale Ghillo';ready()};
+v.addEventListener('webkitendfullscreen',function(){if(!v.ended){v.pause();ready()}});
+function b64(s){s=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==');var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+var bar=document.querySelector('#b i');
+fetch('../'+F[0]).then(function(r){if(!r.ok)throw Error('net');if(!r.body||!r.body.getReader)return r.arrayBuffer();var rd=r.body.getReader(),o=new Uint8Array(F[1]),n=0;
+ return rd.read().then(function f(x){if(x.done){if(n!==F[1])throw Error('net');return o.buffer}o.set(x.value,n);n+=x.value.length;bar.style.transform='scaleX('+n/F[1]+')';return rd.read().then(f)})})
+.then(function(b){return crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']).then(function(K){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},K,new Uint8Array(b,12))}).catch(function(){throw Error('key')})})
+.then(function(x){url=URL.createObjectURL(new Blob([x],{type:'video/mp4'}));v.src=url;v.load();/* parte da solo se il telefono lo permette, altrimenti basta un tocco */play()})
+.catch(function(e){if(e.message==='key')return msg('Questo link non è valido: inquadra di nuovo il QR.');$('b').style.display='none';$('p').style.display='block';$('p').textContent='RIPROVA';$('p').onclick=function(){location.reload()};$('s').textContent='Connessione persa'});
+window.addEventListener('hashchange',function(){location.reload()});
+})()</script></body></html>
